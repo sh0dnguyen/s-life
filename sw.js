@@ -1,5 +1,5 @@
 // S Life offline support. Bump VERSION when shipping a new build.
-const VERSION = 's-life-v1';
+const VERSION = 's-life-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
