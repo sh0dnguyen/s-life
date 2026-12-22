@@ -1,6 +1,6 @@
 // S Life offline support. Bump VERSION when shipping a new build.
-const VERSION = 's-life-v7';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/jetbrains-mono-latin.woff2'].concat(["abductor", "adductor", "bbrow", "bench", "cablecurl", "cablefly", "cablerow", "calfm", "chestpress", "crunch", "cycle", "dbbench", "dbcurl", "dbpress", "dbrow", "deadlift", "dip", "elliptical", "facepull", "goblet", "hammer", "hipthrust", "incbench", "latraise", "legext", "legpress", "legraise", "lunge", "lyingcurl", "ohp", "pecdeck", "plank", "pulldown", "pullup", "pushdown", "pushup", "rdl", "rowerg", "rowm", "run", "seatcurl", "shpress", "smith", "squat", "stairs", "walk"].map(k => 'ex/' + k + '-0.jpg'));
+const VERSION = 's-life-v16';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/jetbrains-mono-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
