@@ -639,12 +639,6 @@ input[type=number],input[type=text],input[type=search],select,textarea{font-size
 .bodycard{margin-top:12px}
 .bodycard h3{margin:0}
 .link.sm{font-size:13px;min-height:auto;text-decoration:none}
-.bq{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
-.bq label{font-size:11px}
-.bq input{width:100%;min-width:0}
-.bq .btn{min-height:48px}
-.bqlast{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 0;font-size:13px}
-.bqlast small{color:var(--mute);font-size:11px}
 .ckl{display:flex;gap:10px;align-items:center;font-size:13px;margin:12px 0 0;min-height:44px}
 .ckl input{width:20px;height:20px;accent-color:var(--hot)}
 .thumb.fig{background:var(--surface2);color:var(--hot)}
@@ -804,7 +798,6 @@ dialog .seg[data-days] label{padding:4px 0}
 .prev{white-space:nowrap;padding:0 2px}
 .sets input{padding:6px 4px;min-width:0}
 .stepcard .quick{margin-top:10px}
-.bqlast{flex-direction:column;gap:4px}
 .trow>span:last-child{min-width:0;flex:1}
 .trow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hsync{margin-bottom:24px}
@@ -844,6 +837,10 @@ html:has(dialog[open]){overflow:hidden}
  #dlgPick .pick{flex:1;max-height:none;min-height:0;align-content:start;grid-auto-rows:max-content}
  #dlgPick .chips{flex:none}#dlgPick .foot{margin-top:12px}
 }
+.bento .row2 .tt{margin-top:0}
+#bento{margin-bottom:0}
+#bento2:first-child,#banner:empty+#bento2{margin-top:0}
+.remrow{flex-wrap:nowrap}.remrow select{flex:1;min-width:0}.remrow .btn{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -870,7 +867,7 @@ html:has(dialog[open]){overflow:hidden}
 <main class="wrap">
  <section id="v-today">
   <div class="bento" id="bento"></div>
-  <div id="banner"></div>
+  <div id="alert"></div>
   <div class="cols">
    <div>
     <h2>Habits</h2>
@@ -878,6 +875,8 @@ html:has(dialog[open]){overflow:hidden}
     <p><button class="btn ghost" data-act="newHabit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>New habit</button></p>
    </div>
    <div>
+    <div id="banner"></div>
+    <div class="bento" id="bento2"></div>
     <h2>Steps</h2>
     <div class="card stepcard">
      <form id="stepForm">
@@ -891,7 +890,6 @@ html:has(dialog[open]){overflow:hidden}
      </div>
     </div>
     <div class="card wcard" id="woCard"></div>
-    <div class="card bodycard" id="bodyCard"></div>
    </div>
   </div>
  </section>
@@ -1063,6 +1061,12 @@ html:has(dialog[open]){overflow:hidden}
    <div class="dows" id="dows"></div>
    <p><button class="btn" id="setSave">Save settings</button> <span class="mute" id="setMsg"></span></p>
   </form>
+
+  <h2>Daily reminder</h2>
+  <p class="mute">Your iPhone’s Calendar reminds you every day, even when S Life is closed.</p>
+  <label for="remT">Remind me at</label>
+  <div class="row remrow"><select id="remT"><option value="0600">06:00</option><option value="0630">06:30</option><option value="0700">07:00</option><option value="0730">07:30</option><option value="0800">08:00</option><option value="0830">08:30</option><option value="0900">09:00</option><option value="0930">09:30</option><option value="1000">10:00</option><option value="1030">10:30</option><option value="1100">11:00</option><option value="1130">11:30</option><option value="1200">12:00</option><option value="1230">12:30</option><option value="1300">13:00</option><option value="1330">13:30</option><option value="1400">14:00</option><option value="1430">14:30</option><option value="1500">15:00</option><option value="1530">15:30</option><option value="1600">16:00</option><option value="1630">16:30</option><option value="1700">17:00</option><option value="1730">17:30</option><option value="1800">18:00</option><option value="1830">18:30</option><option value="1900">19:00</option><option value="1930">19:30</option><option value="2000">20:00</option><option value="2030">20:30</option><option value="2100" selected>21:00</option><option value="2130">21:30</option><option value="2200">22:00</option><option value="2230">22:30</option><option value="2300">23:00</option><option value="2330">23:30</option></select><a class="btn" id="remGo" href="reminders/2100.ics" target="_blank" rel="noopener">Add to Calendar</a></div>
+  <p class="mute">To change the time or stop it, delete “S Life: tick your habits” in Calendar and choose Delete All Future Events.</p>
 
   <h2>Backup and export</h2>
   <p id="bkInfo" class="mute"></p>
@@ -1506,13 +1510,12 @@ function renderBento(){
  const st=day(k).steps,goal=goalFor(k);
  const wk=weekOf(T,c.weekStart),wsw=workouts().filter(w=>w.date>=wk&&w.date<=add(wk,6)),lastW=workouts()[0];
  const bw=atOrBefore(bodyAll('bw'),k);
- const avg=hs.length?hs.reduce((a,h)=>a+stats(h).score,0)/hs.length:null;
  $('#bento').innerHTML=`
   <a class="tile" href="#habits">${ringSvg(due.length?done/due.length:0,due.length?done:'–')}<span class="tt">Habits</span><small>${due.length?`${done} of ${due.length} done`:'Add your first habit'}</small></a>
-  <a class="tile" href="#steps" data-act="bsub" data-s="steps"><span class="big">${st!=null?fmt(st):'–'}</span><span class="tt">Steps</span><small>${st!=null?`${Math.round(st/goal*100)}% of ${fmt(goal)}`:`Goal ${fmt(goal)}`}</small></a>
+  <a class="tile" href="#steps" data-act="bsub" data-s="steps"><span class="big">${st!=null?fmt(st):'–'}</span><span class="tt">Steps</span><small>${st!=null?`${Math.round(st/goal*100)}% of ${fmt(goal)}`:`Goal ${fmt(goal)}`}</small></a>`;
+ $('#bento2').innerHTML=`
   <a class="tile wide" href="#workout" data-act="wsub" data-s="${S.docs.active?'train':'history'}"><div class="dots">${dotMonths()}</div><div class="trow">${ringSvg(Math.min(1,wsw.length/4),wsw.length)}<span><span class="tt">${wsw.length===1?'Workout':'Workouts'} this week</span><small>${lastW?`Last: ${esc(lastW.title)}, ${ago(lastW.date)}`:'Nothing logged yet'}</small></span></div></a>
-  <a class="tile" href="#steps" data-act="bsub" data-s="bw"><span class="big">${bw?f1(bw.v):'–'}<em>kg</em></span><span class="tt">Body weight</span><small>${bw?ago(bw.d):'Tap to log'}</small></a>
-  <a class="tile" href="#habits"><span class="big">${avg!=null?Math.round(avg*100):'–'}<em>%</em></span><span class="tt">Habit strength</span><small>Average of all habits</small></a>`;
+  <a class="tile wide row2" href="#steps" data-act="bsub" data-s="bw"><span><span class="tt">Body weight</span><small>${bw?ago(bw.d):'Tap to log'}</small></span><span class="big">${bw?f1(bw.v):'–'}<em>kg</em></span></a>`;
 }
 
 function renderToday(){
@@ -1520,12 +1523,12 @@ function renderToday(){
  const k=S.date,hs=habits(),c=cfg();
  const hasData=Object.keys(S.docs).filter(i=>i.startsWith('d_')||i.startsWith('w_')).length>=7;
  const days=c.lastBackupAt?Math.floor((Date.now()-c.lastBackupAt)/864e5):null;
- $('#banner').innerHTML=S.corrupt!=null?`<div class="banner"><span class="tile">${IC('cloud')}</span><span>Your saved data is damaged and couldn’t be read. Save a copy, then restore a backup.</span><button class="btn sm" data-act="saveDamaged">Save a copy</button></div>`:S.ready&&hasData&&(days==null||days>=14)?`<div class="banner"><span class="tile">${IC('cloud')}</span><span>${days==null?'No backup yet.':`Last backup was ${days} days ago.`}</span><button class="btn sm" data-act="backup">Back up now</button></div>`:'';
+ $('#alert').innerHTML=S.corrupt!=null?`<div class="banner"><span class="tile">${IC('cloud')}</span><span>Your saved data is damaged and couldn’t be read. Save a copy, then restore a backup.</span><button class="btn sm" data-act="saveDamaged">Save a copy</button></div>`:'';
+ $('#banner').innerHTML=S.corrupt==null&&S.ready&&hasData&&(days==null||days>=14)?`<div class="banner"><span class="tile">${IC('cloud')}</span><span>${days==null?'No backup yet.':`Last backup was ${days} days ago.`}</span><button class="btn sm" data-act="backup">Back up now</button></div>`:'';
  if(!hs.length)$('#todayHabits').innerHTML=`<div class="empty"><span class="tile">${IC('sprout')}</span><h3>Start with one habit</h3><p>Pick something small you want to do most days, like a 10-minute walk or reading before bed.</p><button class="btn hot" data-act="newHabit">${IC('plus')}Add your first habit</button></div>`;
  else $('#todayHabits').innerHTML=TOD.map(([t,lbl])=>{const g=hs.filter(h=>(h.tod||'any')===t);return g.length?`<p class="grp">${lbl}</p><ul class="list">${g.map(h=>habitRow(h,k)).join('')}</ul>`:''}).join('');
  const st=day(k).steps||0;
  $('#stepIn').placeholder=st?String(st):'Steps';
- renderBodyCard();
  const a=S.docs.active,ws=woByDate()[k]||[];
  $('#woCard').innerHTML=a?`<h3>${a.editOf?'Editing a workout':'Workout in progress'}</h3><p class="mute" style="margin:0 0 10px">${esc(a.title||'Workout')} · ${a.editOf?esc(fmtDay(a.date)):`started ${dur(Date.now()-a.start)} ago`} · ${((n)=>`${n} set${n===1?'':'s'}`)((a.ex||[]).reduce((n,e)=>n+(e.sets||[]).filter(s=>s.done).length,0))} done</p><a class="btn hot" href="#workout" data-act="wsub" data-s="train" style="display:inline-flex;align-items:center;text-decoration:none">${a.editOf?'Back to editing':'Resume workout'}</a>`
   :`<h3>Workouts</h3>${ws.length?`<ul>${ws.map(w=>`<li><button class="link" data-act="viewWo" data-w="${esc(w.id)}">${esc(w.title)}</button> <span class="mute">${esc(woSummary(w))}</span></li>`).join('')}</ul>`:`<p class="mute" style="margin:0 0 10px">Nothing logged ${k===today()?'today':'on this day'}.</p>`}<div class="row"><button class="btn sm" data-act="startEmpty">Start workout</button><a class="btn ghost sm" href="#workout" data-act="goCardio" style="display:inline-flex;align-items:center;text-decoration:none">Log cardio</a></div>`;
@@ -1836,24 +1839,9 @@ function renderBody(k){
   ${all.length?`<h3 class="pgh">History</h3><ul class="blist">${shown.map(p=>{const i=all.findIndex(q=>q.d===p.d),pr=all[i-1],d=pr?p.v-pr.v:null;return `<li><span>${esc(fmtDay(p.d,{weekday:'short',day:'numeric',month:'short',year:p.d.slice(0,4)===T.slice(0,4)?undefined:'numeric'}))}</span><b>${f1(p.v)} <small>${B.unit}</small></b><em>${d==null?'':sgn(d)}</em><button type="button" class="xbtn" data-act="bDel" data-k="${k}" data-d="${p.d}" aria-label="Delete ${esc(fmtDay(p.d))}">${IC('x')}</button></li>`}).join('')}</ul>${hist.length>shown.length?`<p><button class="btn ghost" data-act="bMore">Show ${Math.min(30,hist.length-shown.length)} more</button></p>`:''}`:''}`;
  if(all.length)lineChart($('#bc-'+k),pts,B.unit,`${B.name}, 7-day average`,{trend:true,goal,f:f1,noun:B.noun});
 }
-function renderBodyCard(){
- const el=$('#bodyCard');if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
- const T=today(),dd=S.docs['d_'+S.date]||{},bw=bodyAll('bw'),wa=bodyAll('waist');
- const line=(a,u,k)=>{const l=a.at(-1);if(!l)return '';const p=atOrBefore(a,add(T,-30)),c=p&&p.d!==l.d&&p.d>=add(T,-44)?l.a-p.a:null;return `<span>${f1(l.v)} ${u}${l.d!==S.date?` <small>${esc(short(l.d))}</small>`:''}${c!=null?` <small>${sgn(c)} in 30 days</small>`:''}</span>`};
- el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><h3>Body</h3><a href="#steps" class="link sm" data-act="bsub" data-s="bw">Details</a></div>
-  <form data-bodyq class="bq">
-   <div><label for="qBw">Weight, kg</label><input id="qBw" name="bw" type="text" inputmode="decimal" autocomplete="off" placeholder="${bw.at(-1)?f1(bw.at(-1).v):'kg'}" value="${dd.bw!=null?f1(dd.bw):''}"></div>
-   <div><label for="qWa">Waist, cm</label><input id="qWa" name="waist" type="text" inputmode="decimal" autocomplete="off" placeholder="${wa.at(-1)?f1(wa.at(-1).v):'cm'}" value="${dd.waist!=null?f1(dd.waist):''}"></div>
-   <button class="btn">Save</button>
-  </form>
-  ${bw.length||wa.length?`<p class="bqlast">${line(bw,'kg')}${line(wa,'cm')}</p>`:''}`;
-}
 document.addEventListener('submit',e=>{
  const f=e.target;
  if(f.matches('form[data-body]')){e.preventDefault();if(!canEdit())return;const k=f.dataset.body;saveBodyVals({[k]:f.querySelector('input').value},S.date)&&f.querySelector('input').blur()}
- else if(f.matches('form[data-bodyq]')){e.preventDefault();if(!canEdit())return;const v={bw:f.bw.value,waist:f.waist.value};const dd=S.docs['d_'+S.date]||{};
-  if(String(v.bw).trim()===''||(dd.bw!=null&&parseFloat(String(v.bw).replace(',','.'))===dd.bw))v.bw=String(v.bw).trim()===''?'':v.bw;
-  document.activeElement?.blur();saveBodyVals(v,S.date)}
  else if(f.matches('form[data-goal]')){e.preventDefault();if(!canEdit())return;const k=f.dataset.goal,B=BODY[k],v=parseFloat(f.querySelector('input').value.replace(',','.'));
   if(!(v>=B.min&&v<=B.max)){toast(`Enter a goal between ${B.min} and ${B.max} ${B.unit}`);return}
   const last=bodyAll(k).at(-1);document.activeElement?.blur();put('settings',{...cfg(),[k+'Goal']:Math.round(v*10)/10,[k+'GoalFrom']:last?Math.round(last.a*10)/10:null});toast('Goal saved')}
@@ -2241,6 +2229,7 @@ $('#cardioForm').addEventListener('submit',e=>{
 
 /* ---------- steps form, settings ---------- */
 $('#stepForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#stepIn').value;if(v===''){toast('Type a step count first');return}setSteps(+v);$('#stepIn').value=''});
+$('#remT').addEventListener('change',()=>{$('#remGo').href=`reminders/${$('#remT').value}.ics`});
 $('#setForm').addEventListener('input',()=>{setDirty=true;$('#setMsg').textContent=''});
 $('#setForm').addEventListener('submit',e=>{
  e.preventDefault();if(!canEdit())return;
@@ -2705,7 +2694,7 @@ addEventListener('pageshow',dayCheck);
 let hidAt=0;
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){hidAt=Date.now();return}
- if(hidAt&&Date.now()-hidAt>18e5&&S.mode==='local'&&!S.docs.active&&!S.saveErr&&!setDirty&&!CSV&&!AH&&!document.querySelector('dialog[open]')&&![...document.querySelectorAll('form[data-bodyq] input,form[data-body] input,#cardioForm input,#stepIn,#hsText')].some(i=>i.value!==i.defaultValue))location.reload();
+ if(hidAt&&Date.now()-hidAt>18e5&&S.mode==='local'&&!S.docs.active&&!S.saveErr&&!setDirty&&!CSV&&!AH&&!document.querySelector('dialog[open]')&&![...document.querySelectorAll('form[data-body] input,#cardioForm input,#stepIn,#hsText')].some(i=>i.value!==i.defaultValue))location.reload();
 });
 /* keep bottom sheets above the on-screen keyboard */
 const vv=window.visualViewport;
