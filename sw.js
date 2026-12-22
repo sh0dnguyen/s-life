@@ -1,6 +1,6 @@
 // S Life offline support. Bump VERSION when shipping a new build.
-const VERSION = 's-life-v16';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'fonts/jetbrains-mono-latin.woff2'];
+const VERSION = 's-life-v17';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -33,13 +33,11 @@ self.addEventListener('fetch', e => {
 
   if (url.origin !== location.origin) return;
 
-  // App files: network first so updates arrive, cache when offline.
-  e.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('index.html')))
-  );
+  // App files: network first so updates arrive, but fall back to the saved copy
+  // when offline or when the network takes longer than 2.5 s (weak gym signal).
+  const net = fetch(req);
+  e.waitUntil(net.then(r => { if (r.ok) { const copy = r.clone(); return caches.open(VERSION).then(c => c.put(req, copy)); } }).catch(() => {}));
+  const saved = () => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined));
+  const slow = new Promise(r => setTimeout(r, 2500, null));
+  e.respondWith(Promise.race([net.catch(() => null), slow]).then(async r => r || (await saved()) || net));
 });
