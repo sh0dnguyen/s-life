@@ -841,6 +841,8 @@ html:has(dialog[open]){overflow:hidden}
 #bento{margin-bottom:0}
 #bento2:first-child,#banner:empty+#bento2{margin-top:0}
 .remrow{flex-wrap:nowrap}.remrow select{flex:1;min-width:0}.remrow .btn{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+.bento .fit{font-size:min(44px,calc(56vw/var(--n)))}
+.day .dl{font-size:clamp(20px,8vw,32px)}
 </style>
 </head>
 <body>
@@ -922,8 +924,8 @@ html:has(dialog[open]){overflow:hidden}
    <form id="cardioForm" class="card">
     <div class="set">
      <div><label for="cType">Activity</label><select id="cType"></select></div>
-     <div><label for="cMin">Minutes</label><input id="cMin" type="number" inputmode="decimal" min="0" step="any" placeholder="30"></div>
-     <div><label for="cKm">Distance (km, optional)</label><input id="cKm" type="number" inputmode="decimal" min="0" step="any" placeholder="5"></div>
+     <div><label for="cMin">Minutes</label><input id="cMin" type="text" data-dec autocomplete="off" inputmode="decimal" placeholder="30"></div>
+     <div><label for="cKm">Distance (km, optional)</label><input id="cKm" type="text" data-dec autocomplete="off" inputmode="decimal" placeholder="5"></div>
      <div><label for="cNote">Note (optional)</label><input id="cNote" type="text" maxlength="120"></div>
     </div>
     <p class="mute" id="cPace"></p>
@@ -1052,10 +1054,10 @@ html:has(dialog[open]){overflow:hidden}
   <h2>Goals and timer</h2>
   <form id="setForm">
    <div class="set">
-    <div><label for="sGoal">Daily step goal</label><input id="sGoal" type="number" inputmode="numeric" min="500" max="100000" step="100"></div>
-    <div><label for="sHeight">Height (cm), for BMI and waist ratio</label><input id="sHeight" type="number" inputmode="decimal" min="80" max="250"></div>
+    <div><label for="sGoal">Daily step goal</label><input id="sGoal" type="number" inputmode="numeric" min="500" max="100000" step="any"></div>
+    <div><label for="sHeight">Height (cm), for BMI and waist ratio</label><input id="sHeight" type="text" data-dec autocomplete="off" inputmode="decimal"></div>
     <div><label for="sWeek">Week starts on</label><select id="sWeek"><option value="1">Monday</option><option value="0">Sunday</option></select></div>
-    <div><label for="sRest">Rest timer (seconds)</label><input id="sRest" type="number" inputmode="numeric" min="10" max="900" step="5"></div>
+    <div><label for="sRest">Rest timer (seconds)</label><input id="sRest" type="number" inputmode="numeric" min="10" max="900" step="any"></div>
    </div>
    <label>Different step goal on some days (leave blank to use the daily goal)</label>
    <div class="dows" id="dows"></div>
@@ -1104,7 +1106,7 @@ html:has(dialog[open]){overflow:hidden}
    <label>Target</label>
    <div class="row">
     <select id="hDir" aria-label="Direction" style="width:auto"><option value=">=">at least</option><option value="<=">at most</option></select>
-    <input id="hTarget" type="number" inputmode="decimal" min="0" step="any" style="width:100px" aria-label="Target value" placeholder="8">
+    <input id="hTarget" type="text" data-dec autocomplete="off" inputmode="decimal" style="width:100px" aria-label="Target value" placeholder="8">
     <input id="hUnit" type="text" maxlength="16" style="width:120px" aria-label="Unit" placeholder="glasses">
    </div>
   </div>
@@ -1119,7 +1121,7 @@ html:has(dialog[open]){overflow:hidden}
   <div id="hAutoRow">
    <label for="hAuto">Tick automatically</label>
    <select id="hAuto"><option value="">No, I'll tick it myself</option><option value="steps">When I reach a step count</option><option value="workout">When I log a workout</option></select>
-   <div id="hAutoBox" hidden><label for="hAutoN">Steps needed</label><input id="hAutoN" type="number" inputmode="numeric" min="100" max="100000" step="100" value="7500" style="width:140px"></div>
+   <div id="hAutoBox" hidden><label for="hAutoN">Steps needed</label><input id="hAutoN" type="number" inputmode="numeric" min="100" max="100000" step="any" value="7500" style="width:140px"></div>
   </div>
   <label for="hTod">Time of day</label>
   <select id="hTod"><option value="any">Any time</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select>
@@ -1140,7 +1142,7 @@ html:has(dialog[open]){overflow:hidden}
  <form id="entryForm">
   <h3 id="eTitle">Habit</h3>
   <p class="mute" id="eSub" style="margin:4px 0 0"></p>
-  <div id="eValBox" hidden><label for="eVal" id="eValLbl">Value</label><input id="eVal" type="number" inputmode="decimal" step="any" min="0"></div>
+  <div id="eValBox" hidden><label for="eVal" id="eValLbl">Value</label><input id="eVal" type="text" data-dec autocomplete="off" inputmode="decimal"></div>
   <label>Status</label>
   <div class="stbtns" id="eSt">
    <button type="button" data-st="done">Done</button>
@@ -1196,8 +1198,8 @@ html:has(dialog[open]){overflow:hidden}
   <div id="xMachBox">
    <div class="set">
     <div><label for="xGym">Gym or location</label><input id="xGym" type="text" maxlength="40" placeholder="e.g. City gym"></div>
-    <div><label for="xStep">Weight step on the stack (kg)</label><input id="xStep" type="number" inputmode="decimal" min="0" step="any" placeholder="5"></div>
-    <div><label for="xBase">Extra weight not on the stack (kg)</label><input id="xBase" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 20 for a sled"></div>
+    <div><label for="xStep">Weight step on the stack (kg)</label><input id="xStep" type="text" data-dec autocomplete="off" inputmode="decimal" placeholder="5"></div>
+    <div><label for="xBase">Extra weight not on the stack (kg)</label><input id="xBase" type="text" data-dec autocomplete="off" inputmode="decimal" placeholder="e.g. 20 for a sled"></div>
    </div>
    <label for="xNote">Machine settings</label>
    <input id="xNote" type="text" maxlength="100" placeholder="e.g. Seat 4, back pad 2, pin at hole 3">
@@ -1284,24 +1286,25 @@ const exAll=()=>memo('ex',()=>{const o={};for(const id in BUILTIN)o[id]={...BUIL
 const wkey=w=>w.date+'|'+String(w.start||0).padStart(15,'0');
 const workouts=()=>memo('wo',()=>Object.entries(S.docs).filter(([i])=>i.startsWith('w_')).map(([id,v])=>({...v,id})).sort((a,b)=>wkey(b)<wkey(a)?-1:1));
 const woByDate=()=>memo('wbd',()=>{const m={};for(const w of workouts())(m[w.date]=m[w.date]||[]).push(w);return m});
-const hist=()=>memo('hist',()=>{const m={};for(const w of workouts().slice().reverse())for(const e of w.ex||[]){const sets=(e.sets||[]).filter(s=>s.t!=='w');if(sets.length)(m[e.x]=m[e.x]||[]).push({w,sets})}return m});
+const mergeEx=w=>{const m=new Map();for(const e of w.ex||[])m.set(e.x,(m.get(e.x)||[]).concat(e.sets||[]));return[...m].map(([x,sets])=>({x,sets}))};
+const hist=()=>memo('hist',()=>{const m={};for(const w of workouts().slice().reverse())for(const e of mergeEx(w)){const sets=e.sets.filter(s=>s.t!=='w');if(sets.length)(m[e.x]=m[e.x]||[]).push({w,sets})}return m});
 const isMach=x=>x&&(x.equipment==='machine'||x.equipment==='cable');
 const effKg=(x,s)=>(s.kg||0)+(isMach(x)?(x.machine?.baseKg||0):0);
-const e1=(x,s)=>{const k=effKg(x,s);return s.reps>0&&s.reps<=10&&k>0?k*(1+s.reps/30):0};
+const e1=(x,s)=>{const k=effKg(x,s);return s.reps>0&&s.reps<=10&&k>0?(s.reps===1?k:k*(1+s.reps/30)):0};
 function metrics(x,sets){const r={kg:0,e:0,vol:0,reps:0,km:0,sec:0};for(const s of sets){r.kg=Math.max(r.kg,s.kg||0);r.e=Math.max(r.e,e1(x,s));r.vol=Math.max(r.vol,effKg(x,s)*(s.reps||0));r.reps=Math.max(r.reps,s.reps||0);r.km=Math.max(r.km,s.km||0);r.sec=Math.max(r.sec,s.sec||0)}return r}
 function bestOf(x,entries){const b={kg:0,e:0,vol:0,reps:0,km:0,sec:0};for(const h of entries){const m=metrics(x,h.sets);for(const k in b)b[k]=Math.max(b[k],m[k])}return b}
 const PRL={kg:'Heaviest weight',e:'Best estimated 1-rep max',vol:'Best set (weight × reps)',reps:'Most reps',km:'Longest distance',sec:'Longest hold'};
 const PRK=x=>x.type==='weight_reps'?['kg','e','vol']:x.type==='bodyweight'?['reps']:x.type==='distance_duration'?['km']:['sec'];
 function prsFor(w){
  const ex=exAll(),out=[];
- for(const e of w.ex||[]){const x=ex[e.x];if(!x)continue;
+ for(const e of mergeEx(w)){const x=ex[e.x];if(!x)continue;
   const prev=(hist()[e.x]||[]).filter(h=>wkey(h.w)<wkey(w));if(!prev.length)continue;
   const b=bestOf(x,prev),m=metrics(x,(e.sets||[]).filter(s=>s.t!=='w'));
   for(const k of PRK(x))if(m[k]>b[k]+1e-9)out.push({x:e.x,name:x.name,k,v:m[k]});
  }
  return out;
 }
-const prVal=(k,v)=>k==='reps'?`${fmt(v)} reps`:k==='km'?`${fmtV(+v.toFixed(2))} km`:k==='sec'?`${fmt(v)} s`:`${fmtV(+v.toFixed(1))} kg`;
+const prVal=(k,v)=>k==='reps'?`${fmt(v)} reps`:k==='km'?`${fmtV(+v.toFixed(2))} km`:k==='sec'?`${fmt(v)} s`:`${kg1(v)} kg`;
 function setText(x,s){
  const t=x?.type||'weight_reps';if(!s)return '';
  if(t==='weight_reps')return s.kg!=null||s.reps!=null?`${fmtV(s.kg??0)} kg × ${s.reps??'–'}`:'';
@@ -1331,12 +1334,15 @@ function status(h,k){
  const e=day(k).habits?.[h.id],T=today();
  if(e?.s==='skip')return 'skip';
  if(h.type==='boolean'&&autoMet(h,k))return 'done';
+ if(!e&&k<startOf(h))return 'none';
+ if(e?.s==='miss')return 'miss';
  if(h.type==='negative')return e?.s==='miss'?'miss':(k>T?'none':'done');
  if(h.type==='numeric'&&e?.v!=null){const t=h.target||{},ok=t.dir==='<='?e.v<=t.value:e.v>=t.value;return ok?'done':(k<T?'miss':'part')}
  if(e?.s==='done')return 'done';
- if(e?.s==='miss')return 'miss';
  return k<T?'miss':'none';
 }
+/* a day off in a "3x a week" habit is not a miss unless it was marked as one */
+const restDay=(h,k)=>h.schedule?.kind==='perWeek'&&status(h,k)==='miss'&&day(k).habits?.[h.id]?.s!=='miss';
 function startOf(h){return memo('so_'+h.id,()=>startOf0(h))}
 function startOf0(h){
  let s=h.created||today();
@@ -1405,9 +1411,10 @@ async function applyDocs(changes,onProg){
 }
 
 /* another tab, or a copy of the app woken from the background, may have saved newer data */
+const clean=j=>{for(const k in j)if(!j[k]||typeof j[k]!=='object'||Array.isArray(j[k]))delete j[k];return j};
 function syncLS(){
  if(S.mode!=='local'||S.saveErr||S.readonly)return;
- try{const r=localStorage.getItem(LS);if(!r||r===S.raw)return;const j=JSON.parse(r);if(!j||typeof j!=='object'||Array.isArray(j))return;S.docs=j;S.raw=r;S.ver++;render()}catch(e){}
+ try{const r=localStorage.getItem(LS);if(!r||r===S.raw)return;const j=JSON.parse(r);if(!j||typeof j!=='object'||Array.isArray(j))return;S.docs=clean(j);S.raw=r;S.ver++;render()}catch(e){}
 }
 addEventListener('storage',e=>{if(e.key===LS)syncLS()});
 async function saveDamaged(){
@@ -1421,7 +1428,7 @@ function setSync(t,err){const e=$('#sync');e.textContent=t;e.classList.toggle('e
 function initLocal(note){
  S.mode='local';S.ready=true;S.note=note;
  let raw=null;
- try{raw=localStorage.getItem(LS);const j=JSON.parse(raw||'{}');if(!j||typeof j!=='object'||Array.isArray(j))throw 0;S.docs=j;S.raw=raw}
+ try{raw=localStorage.getItem(LS);const j=JSON.parse(raw||'{}');if(!j||typeof j!=='object'||Array.isArray(j))throw 0;S.docs=clean(j);S.raw=raw}
  catch(e){S.docs={};S.readonly=true;S.corrupt=raw||''}
  S.ver++;setSync(S.corrupt!=null?'Your saved data is damaged. Nothing has been overwritten. Open Today to save a copy.':note,S.corrupt!=null);render();
 }
@@ -1472,7 +1479,7 @@ function renderHeader(){
 function habitRow(h,k){
  const st=status(h,k),s=stats(h),e=day(k).habits?.[h.id],auto=h.type==='boolean'&&autoMet(h,k);
  const off=h.schedule?.kind==='weekdays'&&!sched(h,k);
- const cs=off&&st==='miss'?'none':st;
+ const cs=st==='miss'&&(off||restDay(h,k))?'none':st;
  let inner=CHECK,label=h.name,pr=`aria-pressed="${st==='done'}"`;
  if(h.type==='numeric'){inner=e?.v!=null?esc(fmtV(e.v)):'+';label=`${h.name}: ${e?.v!=null?fmtV(e.v):'no value'} ${h.target?.unit||''}`;pr=''}
  else if(h.type==='negative'){label=`Slipped: ${h.name}`;pr=`aria-pressed="${st==='miss'}"`}
@@ -1506,13 +1513,13 @@ function dotMonths(){
 }
 function renderBento(){
  const T=today(),k=S.date,c=cfg(),hs=habits();
- const due=hs.filter(h=>(h.schedule?.kind==='perWeek'||sched(h,k))&&status(h,k)!=='skip'),done=due.filter(h=>status(h,k)==='done').length;
+ const due=hs.filter(h=>(h.schedule?.kind==='perWeek'||sched(h,k))&&status(h,k)!=='skip'&&(k>=startOf(h)||status(h,k)!=='none')),done=due.filter(h=>status(h,k)==='done').length;
  const st=day(k).steps,goal=goalFor(k);
  const wk=weekOf(T,c.weekStart),wsw=workouts().filter(w=>w.date>=wk&&w.date<=add(wk,6)),lastW=workouts()[0];
  const bw=atOrBefore(bodyAll('bw'),k);
  $('#bento').innerHTML=`
-  <a class="tile" href="#habits">${ringSvg(due.length?done/due.length:0,due.length?done:'–')}<span class="tt">Habits</span><small>${due.length?`${done} of ${due.length} done`:'Add your first habit'}</small></a>
-  <a class="tile" href="#steps" data-act="bsub" data-s="steps"><span class="big">${st!=null?fmt(st):'–'}</span><span class="tt">Steps</span><small>${st!=null?`${Math.round(st/goal*100)}% of ${fmt(goal)}`:`Goal ${fmt(goal)}`}</small></a>`;
+  <a class="tile" href="#habits">${ringSvg(due.length?done/due.length:0,due.length?done:'–')}<span class="tt">Habits</span><small>${due.length?`${done} of ${due.length} done`:hs.length?'Nothing due':'Add your first habit'}</small></a>
+  <a class="tile" href="#steps" data-act="bsub" data-s="steps"><span class="big fit" style="--n:${st!=null?fmt(st).length:1}">${st!=null?fmt(st):'–'}</span><span class="tt">Steps</span><small>${st!=null?`${Math.round(st/goal*100)}% of ${fmt(goal)}`:`Goal ${fmt(goal)}`}</small></a>`;
  $('#bento2').innerHTML=`
   <a class="tile wide" href="#workout" data-act="wsub" data-s="${S.docs.active?'train':'history'}"><div class="dots">${dotMonths()}</div><div class="trow">${ringSvg(Math.min(1,wsw.length/4),wsw.length)}<span><span class="tt">${wsw.length===1?'Workout':'Workouts'} this week</span><small>${lastW?`Last: ${esc(lastW.title)}, ${ago(lastW.date)}`:'Nothing logged yet'}</small></span></div></a>
   <a class="tile wide row2" href="#steps" data-act="bsub" data-s="bw"><span><span class="tt">Body weight</span><small>${bw?ago(bw.d):'Tap to log'}</small></span><span class="big">${bw?f1(bw.v):'–'}<em>kg</em></span></a>`;
@@ -1540,14 +1547,14 @@ function heatCells(fn){
 }
 function renderHabits(){
  const hs=habits(),end=today(),ds=[...Array(7)].map((_,i)=>add(end,i-6));
- $('#weekGrid').innerHTML=hs.length?`<table class="wk"><thead><tr><th>Habit</th>${ds.map(d=>`<th>${DOW[parse(d).getDay()]}<br><span class="mute">${parse(d).getDate()}</span></th>`).join('')}</tr></thead><tbody>${hs.map(h=>`<tr style="--hc:${esc(h.color)}" data-h="${esc(h.id)}"><td title="${esc(h.name)}">${esc(h.name)}</td>${ds.map(d=>{const st=status(h,d),off=(h.schedule?.kind==='weekdays'&&!sched(h,d))||(d<startOf(h)&&!day(d).habits?.[h.id]);const sym=st==='done'?IC('check'):st==='skip'?IC('minus'):st==='miss'&&!off?IC('x'):'';return `<td><button class="${off&&st!=='done'?'':st}" data-act="cell" data-d="${d}" aria-label="${esc(h.name)}, ${fmtDay(d)}: ${off&&st!=='done'?'not scheduled':st==='none'?'not done yet':st}">${sym}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mute">No habits yet.</p>';
+ $('#weekGrid').innerHTML=hs.length?`<table class="wk"><thead><tr><th>Habit</th>${ds.map(d=>`<th>${DOW[parse(d).getDay()]}<br><span class="mute">${parse(d).getDate()}</span></th>`).join('')}</tr></thead><tbody>${hs.map(h=>`<tr style="--hc:${esc(h.color)}" data-h="${esc(h.id)}"><td title="${esc(h.name)}">${esc(h.name)}</td>${ds.map(d=>{const st=status(h,d),off=(h.schedule?.kind==='weekdays'&&!sched(h,d))||(d<startOf(h)&&!day(d).habits?.[h.id])||restDay(h,d);const sym=st==='done'?IC('check'):st==='skip'?IC('minus'):st==='miss'&&!off?IC('x'):'';return `<td><button class="${off&&st!=='done'?'':st}" data-act="cell" data-d="${d}" aria-label="${esc(h.name)}, ${fmtDay(d)}: ${off&&st!=='done'?(restDay(h,d)?'not done':'not scheduled'):st==='none'?'not done yet':st}">${sym}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mute">No habits yet.</p>';
  $('#habitCards').innerHTML=hs.map(h=>{
   const s=stats(h),st0=startOf(h);
   return `<article class="hcard" style="--hc:${esc(h.color)}" data-h="${esc(h.id)}">
    <h3>${esc(h.name)}</h3><span class="mute">${esc(schedText(h))}${h.type==='numeric'?` · ${h.target?.dir==='<='?'at most':'at least'} ${fmtV(h.target?.value)} ${esc(h.target?.unit||'')}`:h.type==='negative'?' · quit habit':''}</span>
    <div class="big"><span class="num">${Math.round(s.score*100)}%</span><span class="mute">strength</span></div>
    <div class="figs"><div><b>${s.streak}</b><span>current ${s.unit==='wk'?'weeks':'streak'}</span></div><div><b>${s.best}</b><span>best ${s.unit==='wk'?'weeks':'streak'}</span></div><div><b>${s.rate==null?'–':Math.round(s.rate*100)+'%'}</b><span>last 30 days</span></div><div><b>${fmt(s.total)}</b><span>times done</span></div></div>
-   <div class="heat" role="img" aria-label="Year of ${esc(h.name)}">${heatCells(k=>{if(k<st0)return '<i></i>';const st=status(h,k),off=h.schedule?.kind==='weekdays'&&!sched(h,k)&&st!=='done';return `<i class="${off||st==='none'||st==='part'?'':st}"></i>`})}</div>
+   <div class="heat" role="img" aria-label="Year of ${esc(h.name)}">${heatCells(k=>{if(k<st0)return '<i></i>';const st=status(h,k),off=(h.schedule?.kind==='weekdays'&&!sched(h,k)&&st!=='done')||restDay(h,k);return `<i class="${off||st==='none'||st==='part'?'':st}"></i>`})}</div>
    <p class="key">Filled: done · striped: skipped · grey: missed</p>
    <div class="acts"><button class="btn ghost sm" data-act="edit">Edit</button><button class="btn ghost sm" data-act="archive">Archive</button></div>
   </article>`}).join('');
@@ -1597,7 +1604,8 @@ function sessVal(x,sets,k){
  if(k==='min')return sets.reduce((a,s)=>a+(s.min||0),0);
  return metrics(x,sets)[k];
 }
-const NICE=v=>v>=1000?fmt(v):fmtV(+v.toFixed(v<10?1:0)),nice=NICE;
+const kg1=v=>fmtV(+v.toFixed(Number.isInteger(+(v*4).toFixed(6))?2:1)); // plates go down to 0.25
+const NICE=v=>v>=1000?fmt(v):kg1(v),nice=NICE;
 const niceStep=r=>{const p=10**Math.floor(Math.log10(r)),f=r/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
 const round2=v=>{if(v<=0)return 0;const p=10**Math.floor(Math.log10(v)-1);return Math.round(v/p)*p};
 function chartTip(box,html,x,y){
@@ -1736,7 +1744,7 @@ function renderActive(){
   ${(a.ex||[]).map((e,i)=>exCard(a,e,i,ex[e.x])).join('')||`<div class="empty"><span class="tile">${IC('plus')}</span><h3>Empty workout</h3><p>Add your first exercise to start logging sets.</p></div>`}
   <p class="row" style="margin-top:14px"><button class="btn" data-act="addEx"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>Add exercise</button></p>
   <div class="foot">${a.editOf?`<button class="btn ghost left" data-act="discardWo">Cancel editing</button><button class="btn hot" data-act="finishWo">Save changes</button>`:`<button class="btn ghost left" data-act="discardWo">Discard</button><button class="btn ghost" data-act="routineFromActive">Save as routine</button><button class="btn hot" data-act="finishWo">Finish workout</button>`}</div></div>`;
- tickTimers();
+ rearm();tickTimers();
 }
 function exCard(a,e,i,x){
  x=x||{name:'Unknown exercise',type:'weight_reps'};
@@ -1904,18 +1912,23 @@ function toast(msg,undo){
  clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},undo?6000:3000);
 }
 $('#toastUndo').addEventListener('click',()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;f&&f()});
+/* decimal boxes accept a comma or a point */
+document.addEventListener('input',e=>{const el=e.target;if(!el.matches?.('[data-dec]'))return;
+ let v=el.value.replace(/,/g,'.').replace(/[^\d.]/g,'').replace(/^\./,'0.');const i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'');
+ if(v!==el.value){const p=el.selectionStart+v.length-el.value.length;el.value=v;el.setSelectionRange(p,p)}},true);
 const armed={};
 function confirmTap(b,k,label){
  if(armed[k])return(delete armed[k],true);
- armed[k]=1;const old=b.textContent;b.textContent=label;b.classList.add('danger');
- setTimeout(()=>{if(armed[k]){delete armed[k];b.textContent=old;b.classList.remove('danger')}},4000);
+ const a=armed[k]={label,act:b.dataset.act};b.dataset.old=b.dataset.old||b.textContent;b.textContent=label;b.classList.add('danger');
+ setTimeout(()=>{if(armed[k]!==a)return;delete armed[k];for(const el of new Set([b,$(`#active [data-act="${a.act}"]`)]))if(el?.dataset.old){el.textContent=el.dataset.old;delete el.dataset.old;el.classList.remove('danger')}},4000);
  return false;
 }
+function rearm(){for(const k of['fin','disc']){const a=armed[k],b=a&&$(`#active [data-act="${a.act}"]`);if(b){b.dataset.old=b.textContent;b.textContent=a.label;b.classList.add('danger')}}}
 
 /* habit dialog */
 $('#hDays').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" id="hD${d}" value="${d}">${DOW[d]}</label>`).join('');
 $('#hColors').innerHTML=COLORS.map((c,i)=>`<label style="--c:${c}" title="Colour ${i+1}"><input type="radio" name="hColor" id="hC${i}" value="${c}" aria-label="Colour ${i+1}"></label>`).join('');
-$('#dows').innerHTML=[1,2,3,4,5,6,0].map(d=>`<div><label for="g${d}">${DOW[d]}</label><input id="g${d}" type="number" inputmode="numeric" min="0" max="100000" step="100"></div>`).join('');
+$('#dows').innerHTML=[1,2,3,4,5,6,0].map(d=>`<div><label for="g${d}">${DOW[d]}</label><input id="g${d}" type="number" inputmode="numeric" min="0" max="100000" step="any"></div>`).join('');
 $('#xMus').innerHTML=MUS.map(m=>`<option>${m}</option>`).join('');
 const radio=n=>document.querySelector(`input[name=${n}]:checked`)?.value;
 function syncHabitForm(){const t=radio('hType');$('#hNumBox').hidden=t!=='numeric';$('#hDaysBox').hidden=radio('hSched')!=='weekdays';$('#hCountBox').hidden=radio('hSched')!=='perWeek';$('#hAutoRow').hidden=t!=='boolean';$('#hAutoBox').hidden=$('#hAuto').value!=='steps'}
@@ -1989,6 +2002,7 @@ for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('cli
 function mutA(fn,redraw){
  const a=structuredClone(S.docs.active);if(!a)return;
  if(fn(a)===false)return;
+ delete armed.fin;delete armed.disc;
  S.docs.active={...a,updatedAt:Date.now()};S.ver++;save('active');
  if(redraw){renderActive();renderHeader()}
 }
@@ -2022,7 +2036,7 @@ function stopRest(){S.rest=null;saveRest();$('#restBar').hidden=true;document.bo
 try{const u=+localStorage.getItem('slife.rest');if(u>Date.now()-6e5)S.rest={until:u};else localStorage.removeItem('slife.rest')}catch(e){}
 function finishWo(b){
  const a=S.docs.active;if(!a||!canEdit())return;
- const X=exAll(),open=(a.ex||[]).reduce((n,e)=>n+(e.sets||[]).filter(s=>!s.done&&(FIELDS[X[e.x]?.type]||FIELDS.weight_reps).every(f=>s[f]!=null)).length,0);
+ const X=exAll(),open=(a.ex||[]).reduce((n,e)=>n+(e.sets||[]).filter(s=>!s.done&&(FIELDS[X[e.x]?.type]||FIELDS.weight_reps).some(f=>f!=='kg'&&s[f]!=null)).length,0);
  const ex=(a.ex||[]).map(e=>({x:e.x,sets:(e.sets||[]).filter(s=>s.done).map(s=>{const o={...s};delete o.done;return o})})).filter(e=>e.sets.length);
  if(!ex.length){toast('Tick at least one set first, or discard the workout');return}
  const w={kind:'workout',id:a.editOf||'w_'+newId(),date:a.date,start:a.start,end:a.editOf?(a.end||a.start):Date.now(),title:(a.title||'Workout').trim()||'Workout',routineId:a.routineId||null,ex};if(a.cardio)w.cardio=true;if(a.note)w.note=a.note;
@@ -2162,7 +2176,7 @@ $('#xArchive').addEventListener('click',()=>{
 /* routine dialog */
 let R=null;
 function openRoutine(r){
- R=r?structuredClone({...S.docs[r.id],id:r.id}):{name:'',items:[]};
+ R=structuredClone(r?.id&&S.docs[r.id]?{...S.docs[r.id],id:r.id}:{name:r?.name||'',items:r?.items||[]});
  $('#rName').value=R.name||'';$('#rTitle').textContent=r?.id&&S.docs[r.id]?'Edit routine':'New routine';$('#rDelete').hidden=!(r?.id&&S.docs[r.id]);
  renderRItems();openDlg('#dlgRoutine');
 }
@@ -2235,7 +2249,7 @@ $('#setForm').addEventListener('submit',e=>{
  e.preventDefault();if(!canEdit())return;
  const num=(id,lo,hi)=>{const v=$(id).value;return v===''?null:Math.max(lo,Math.min(hi,+v))};
  const g={};for(let i=0;i<7;i++){const v=num('#g'+i,0,100000);if(v)g[i]=v}
- put('settings',{...cfg(),stepGoal:num('#sGoal',500,100000)||7500,heightCm:num('#sHeight',80,250),weekStart:+$('#sWeek').value,restSec:num('#sRest',10,900)||90,goalByDay:g});
+ put('settings',{...cfg(),stepGoal:Math.round(num('#sGoal',500,100000)||7500),heightCm:num('#sHeight',80,250),weekStart:+$('#sWeek').value,restSec:Math.round(num('#sRest',10,900)||90),goalByDay:g});
  setDirty=false;$('#setMsg').textContent='Saved';
 });
 
@@ -2259,14 +2273,14 @@ async function exportCsv(){
  const hs=Object.fromEntries(habits(true).map(h=>[h.id,h])),ex=exAll();
  const ds=Object.keys(S.docs).filter(i=>i.startsWith('d_')).sort();
  for(const id of ds){const d=S.docs[id],k=id.slice(2);
-  for(const[hid,e]of Object.entries(d.habits||{})){const h=hs[hid];if(h)rows.push([k,'habit',h.name,e.s||'',e.v??'',h.target?.unit||'','','','','','',e.n||''])}
+  for(const[hid,e]of Object.entries(d.habits||{})){const h=hs[hid];if(h)rows.push([k,'habit',h.name,status(h,k),e.v??'',h.target?.unit||'','','','','','',e.n||''])}
   if(d.steps!=null)rows.push([k,'steps','Steps','',d.steps,'steps','','','','','',d.stepsSrc||'']);
   if(d.bw!=null)rows.push([k,'weight','Body weight','',d.bw,'kg','','','','','',d.bwSrc||'']);
   if(d.waist!=null)rows.push([k,'waist','Waist','',d.waist,'cm','','','','','',d.waistSrc||'']);
  }
  for(const w of workouts().slice().reverse())for(const e of w.ex||[])for(const s of e.sets||[])rows.push([w.date,w.cardio?'cardio':'set',ex[e.x]?.name||e.x,'',s.kg??s.sec??'',s.kg!=null?'kg':s.sec!=null?'s':'',s.reps??'',s.km??'',s.min??'',s.t==='w'?'warmup':'normal',w.title,w.note||'']);
  const txt=rows.map(r=>r.map(q).join(',')).join('\n');
- const r=await download(`s-life-${today()}.csv`,txt,'text/csv');if(r==='cancel')return;
+ const r=await download(`s-life-${today()}.csv`,'\uFEFF'+txt,'text/csv');if(r==='cancel')return;
  if(r)toast('CSV downloaded');
  else{showText(txt,'Your CSV (copy it into a .csv file or a spreadsheet)');toast('Copy the CSV text below')}
 }
@@ -2289,7 +2303,7 @@ async function restore(replace){
  const ch=[];
  for(const[id,v]of Object.entries(pending)){const cur=S.docs[id];if(replace||!cur||(v.updatedAt||0)>(cur.updatedAt||0))ch.push({id,v})}
  if(replace)for(const id in S.docs)if(!(id in pending))ch.push({id,v:null});
- pending=null;toast('Restoring…');await applyDocs(ch);toast(`Restored ${ch.length} item${ch.length===1?'':'s'}`);
+ pending=null;toast('Restoring…');await applyDocs(ch);const n=ch.filter(c=>c.v).length;toast(n?`Restored ${n} item${n===1?'':'s'}`:'Already up to date');
 }
 async function migrate(){
  if(!canEdit())return;let ld={};try{ld=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
