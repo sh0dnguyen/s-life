@@ -876,6 +876,21 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-width:360px){.sets th:first-child{width:36px}.stype{width:34px}.sets th:nth-child(2){width:72px}.sets th:last-child{width:46px}.sets th,.sets td{padding-inline:2px}.prev{font-size:12px;padding:0}.exc{padding-inline:12px}}
 .sets .prev{white-space:normal;line-height:1.25}
 .blog>label:first-child{margin-top:0}
+/* v22 rest timer */
+.rpck{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;cursor:pointer}.rpck input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ink)}
+@keyframes restin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#restBar{left:0;right:0;margin-inline:auto;transform:none;width:min(420px,calc(100% - 32px));box-sizing:border-box;border-radius:20px;padding:12px 12px 14px 16px;gap:8px;overflow:hidden;background:#242427;box-shadow:0 0 0 1px rgb(255 255 255/.1),0 16px 40px rgb(0 0 0/.6);animation:restin .24s var(--ease)}
+#restBar .rtime{flex:1;min-width:0;display:grid;gap:4px}
+#restBar small{font-size:13px;line-height:1;color:#A9A9B0}
+#restBar b{margin-left:-3px;font-size:32px;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+#restBar .rb{flex:none;display:grid;place-items:center;box-sizing:border-box;width:48px;height:48px;min-height:0;padding:0;border-radius:14px;border:0;background:rgb(255 255 255/.09);color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-decoration:none}
+#restBar .rb:active{background:rgb(255 255 255/.18)}
+#restBar .rskip,#restBar .rskip:active{width:64px;background:var(--ink);color:var(--bg)}
+#restBar .rfill{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--ink);transform-origin:left;transition:transform 1s linear}
+@media(max-width:350px){#restBar{padding-left:12px;gap:4px}#restBar b{font-size:28px}#restBar .rb{width:44px}#restBar .rskip{width:52px}}
+body.resting main{padding-bottom:190px}
+body.resting #toast{bottom:calc(116px + env(safe-area-inset-bottom))}
+@media(max-width:760px){body.resting #toast{bottom:calc(172px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -1100,6 +1115,20 @@ html:has(dialog[open]){overflow:hidden}
    <p><button class="btn" id="setSave">Save settings</button> <span class="mute" id="setMsg"></span></p>
   </form>
 
+  <h2>Rest alert</h2>
+  <p class="mute">S Life beeps when rest ends, but only while it’s open. To be alerted with your phone locked, start each rest as an iPhone timer.</p>
+  <label class="rpck"><input type="checkbox" id="restPhCk"> Show the bell button on the rest timer</label>
+  <details class="fold hsset"><summary><span>Set up the shortcut (once)</span><svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+   <ol>
+    <li>Open the <b>Shortcuts</b> app, tap <b>+</b>, and name the shortcut exactly <b>S Life Rest</b>.</li>
+    <li>Add <b>Get Numbers from Input</b>. For its input, choose <b>Shortcut Input</b>.</li>
+    <li>Add <b>Start Timer</b>. Replace the number with <b>Numbers</b> and set the unit to <b>seconds</b>.</li>
+    <li>Come back here, turn on the bell button, and tap <b>Test</b>. A 10-second timer should start.</li>
+   </ol>
+   <p><a class="btn ghost sm" href="shortcuts://run-shortcut?name=S%20Life%20Rest&amp;input=text&amp;text=10">Test</a></p>
+  </details>
+  <p class="mute">The iPhone timer runs on its own: Skip, −15 and +15 don’t change it.</p>
+
   <h2>Daily reminder</h2>
   <p class="mute">Your iPhone’s Calendar reminds you every day, even when S Life is closed.</p>
   <label for="remT">Remind me at</label>
@@ -1125,7 +1154,14 @@ html:has(dialog[open]){overflow:hidden}
  </section>
 </main>
 
-<div id="restBar" hidden role="timer" aria-live="off"><span>Rest</span><span class="num" id="restT">1:30</span><button data-act="rest" data-n="-15">−15s</button><button data-act="rest" data-n="15">+15s</button><button data-act="rest" data-n="0">Skip</button></div>
+<div id="restBar" hidden role="timer" aria-live="off" aria-label="Rest timer">
+ <i class="rfill" id="restFill" aria-hidden="true"></i>
+ <span class="rtime"><small>Rest</small><b id="restT">1:30</b></span>
+ <a class="rb" id="restPh" hidden href="shortcuts://run-shortcut?name=S%20Life%20Rest" aria-label="Start this rest as an iPhone timer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/></svg></a>
+ <button class="rb" data-act="rest" data-n="-15" aria-label="15 seconds less">−15</button>
+ <button class="rb" data-act="rest" data-n="15" aria-label="15 seconds more">+15</button>
+ <button class="rb rskip" data-act="rest" data-n="0" aria-label="Skip rest">Skip</button>
+</div>
 
 <dialog id="dlgHabit">
  <form id="habitForm" novalidate>
@@ -1773,13 +1809,21 @@ function exCard(a,e,i,x){
   </tbody></table>
   <div class="row"><button class="btn ghost sm" data-act="addSet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>Add set</button>${(e.sets||[]).length?'<button class="btn ghost sm" data-act="rmSet">Remove last set</button>':''}</div></article>`;
 }
+const restPhOn=()=>{try{return localStorage.getItem('slife.restPh')==='1'}catch(e){return false}};
+const restUrl=n=>'shortcuts://run-shortcut?name=S%20Life%20Rest&input=text&text='+Math.max(1,Math.round(n));
+function drawRest(left){
+ const n=Math.ceil(left),p=$('#restPh');
+ $('#restT').textContent=clock(n);
+ $('#restFill').style.transform=`scaleX(${Math.min(1,Math.max(0,(left-1)/S.rest.total))})`;
+ p.hidden=!restPhOn();p.href=restUrl(n);
+}
 function tickTimers(){
  const a=S.docs.active,t=$('#awTime');
  if(a&&t)t.textContent=clock(((a.editOf?(a.end||a.start):Date.now())-a.start)/1000);
  if(S.rest){
   const left=(S.rest.until-Date.now())/1000;
   if(left<=0){const late=left<-5;stopRest();if(late)toast(`Rest ended ${clock(-left)} ago`);else{beep();try{navigator.vibrate?.([200,100,200])}catch(e){}toast('Rest over. Time for the next set')}}
-  else{$('#restBar').hidden=false;document.body.classList.add('resting');$('#restT').textContent=clock(left)}
+  else{$('#restBar').hidden=false;document.body.classList.add('resting');drawRest(left)}
  }
 }
 setInterval(tickTimers,1000);
@@ -2044,13 +2088,15 @@ function repeatWo(id){
  put('active',{kind:'active',date:S.date,start:Date.now(),title:w.title,routineId:w.routineId||null,ex:(w.ex||[]).map(e=>({x:e.x,sets:(e.sets||[]).map(st=>{const o={...st};delete o.done;return o})}))});
  location.hash='workout';toast('Same exercises and weights filled in. Tick each set as you do it');
 }
-function saveRest(){try{S.rest?localStorage.setItem('slife.rest',String(S.rest.until)):localStorage.removeItem('slife.rest')}catch(e){}}
+function saveRest(){try{S.rest?localStorage.setItem('slife.rest',S.rest.until+'|'+S.rest.total):localStorage.removeItem('slife.rest')}catch(e){}}
 let AC=null;
 function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}}
 function beep(){try{if(!AC)return;const t=AC.currentTime;for(const [o,f] of [[0,880],[.22,880],[.44,1175]]){const g=AC.createGain(),os=AC.createOscillator();os.frequency.value=f;os.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.3,t+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t+o+.18);os.start(t+o);os.stop(t+o+.2)}}catch(e){}}
-function startRest(){unlockAudio();S.rest={until:Date.now()+cfg().restSec*1000};saveRest();tickTimers()}
+function startRest(){unlockAudio();S.rest={until:Date.now()+cfg().restSec*1000,total:cfg().restSec};saveRest();tickTimers()}
+$('#restPhCk').checked=restPhOn();
+$('#restPhCk').addEventListener('change',e=>{try{e.target.checked?localStorage.setItem('slife.restPh','1'):localStorage.removeItem('slife.restPh')}catch(x){}tickTimers()});
 function stopRest(){S.rest=null;saveRest();$('#restBar').hidden=true;document.body.classList.remove('resting')}
-try{const u=+localStorage.getItem('slife.rest');if(u>Date.now()-6e5)S.rest={until:u};else localStorage.removeItem('slife.rest')}catch(e){}
+try{const [u,n]=(localStorage.getItem('slife.rest')||'').split('|').map(Number);if(u>Date.now()-6e5)S.rest={until:u,total:n||Math.max(1,(u-Date.now())/1000)};else localStorage.removeItem('slife.rest')}catch(e){}
 const setFull=(x,s)=>{const F=FIELDS[x?.type]||FIELDS.weight_reps;return x?.type==='distance_duration'?F.some(f=>s[f]!=null):F.every(f=>s[f]!=null)};
 function untickEmpty(){
  const X=exAll(),bad=(e,s)=>s.done&&!setFull(X[e.x],s);
@@ -2723,7 +2769,7 @@ document.addEventListener('click',e=>{
  case 'unarchiveEx':{const id=b.dataset.x;if(canEdit())put(id,{...(S.docs[id]||{}),...exAll()[id],archived:false});break}
  case 'newEx':if(canEdit())openX(null,{equipment:'barbell',type:'weight_reps',muscle:'Chest'});break;
  case 'newMachine':if(canEdit())openX(null,{equipment:'machine',type:'weight_reps',muscle:'Legs'});break;
- case 'rest':{const n=+b.dataset.n;if(!S.rest)return;if(n===0){stopRest();break}S.rest.until=Math.max(Date.now()+1000,S.rest.until+n*1000);saveRest();tickTimers();break}
+ case 'rest':{const n=+b.dataset.n;if(!S.rest)return;if(n===0){stopRest();break}S.rest.until=Math.max(Date.now()+1000,S.rest.until+n*1000);S.rest.total=Math.max(S.rest.total,(S.rest.until-Date.now())/1000);saveRest();tickTimers();break}
  case 'csvImport':csvImport();break;
  case 'ahImport':ahImport();break;
  case 'ahCancel':$('#ahBox').hidden=true;AH=null;break;
